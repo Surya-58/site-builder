@@ -1,5 +1,5 @@
 import React from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { Routes, Route, useLocation } from 'react-router-dom'
 import Home from './pages/Home'
 import MyProjects from './pages/MyProjects'
 import Pricing from './pages/Pricing'
@@ -10,9 +10,16 @@ import View from './pages/View'
 import Navbar from './components/Navbar'
 
 const App = () => {
+
+  const {pathname} = useLocation();
+
+  const hideNavbar = pathname.startsWith('/projects/') && pathname !== '/projects' 
+                       || pathname.startsWith('/view') 
+                       || pathname.startsWith('/preview');
   return (
     <div>
-      <Navbar />
+      {!hideNavbar && <Navbar />}
+
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/pricing" element={<Pricing />} />
