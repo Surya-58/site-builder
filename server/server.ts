@@ -4,11 +4,15 @@ import cors from "cors";
 
 const app = express();
 
-// Middleware
-app.use(cors())
-app.use(express.json());
-
 const port = process.env.PORT || 3000;
+
+const corsOptions = {
+    origin: process.env.TRUSTED_ORIGINS?.split(',') || [],
+    credentials: true,
+}
+
+// Middleware
+app.use(cors(corsOptions))
 
 app.get('/', (req: Request, res: Response) => {
     res.send('Server is Live!');
