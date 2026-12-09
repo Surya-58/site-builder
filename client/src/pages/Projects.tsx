@@ -85,7 +85,7 @@ const Projects = () => {
       {/* Builder navbar */}
       <div className="flex max-sm:flex-col sm:items-center gap-4 px-4 py-2 no-scrollbar">
         {/* left */}
-        <div className="flex items-center gap-2 sm:min-w-90 text-nowrap">
+        <div className="flex items-center gap-2 sm:min-w-[360px] text-nowrap">
           <img
             src="/favicon.svg"
             alt="logo"
@@ -93,7 +93,7 @@ const Projects = () => {
             onClick={() => navigate("/")}
           />
           <div className="max-w-64 sm:max-w-xs">
-            <p className="text-sm text-medium capitalize truncate">
+            <p className="text-sm font-medium capitalize truncate">
               {project.name}
             </p>
             <p className="text-xs text-gray-400 -mt-0.5">
@@ -180,10 +180,10 @@ const Projects = () => {
         </div>
       </div>
 
-      <div className="flex flex-1 overflow-auto">
+      <div className="flex flex-1 min-h-0 min-w-0 overflow-hidden">
         <Sidebar isMenuOpen={isMenuOpen} project={project} setProject={(p)=>setProject(p)} 
         isGenerating={isGenerating} setIsGenerating={setIsGenerating} />
-        <div className="flex-1 p-2 pl-0">
+        <div className="flex flex-1 min-w-0 min-h-0 p-2 pl-0">
           <ProjectPreview ref={previewRef}  project={project} isGenerating={isGenerating}
           device={device} />
         </div>

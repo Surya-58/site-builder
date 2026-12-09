@@ -49,10 +49,10 @@ const EditorPanel = ({
   return (
     <div
       className="absolute top-4 right-4 w-80 bg-white rounded-lg shadow-xl
-    border border-gray-200 p-4 z-50 animate-in fade-in slide-in-from-right-5 "
+    border border-gray-200 p-4 z-50 animate-fade-in fade-in"
     >
       <div className="flex justify-between items-center mb-4">
-        <h3 className="font-semibold text-gray-100 ">Edit Element</h3>
+        <h3 className="font-semibold text-gray-900 ">Edit Element</h3>
         <button
           onClick={onClose}
           className="p-1 hover:bg-gray-100 rounded-full"
@@ -69,7 +69,7 @@ const EditorPanel = ({
             value={values.text}
             onChange={(e) => handleChange("text", e.target.value)}
             className="w-full text-sm p-2 border border-gray-400 rounded-md 
-                    focus:ring-2 focus-ring-indigo-500 outline-none min-h-20"
+                    focus:ring-2 focus:ring-indigo-500 outline-none min-h-20"
           ></textarea>
         </div>
         <div>
@@ -81,7 +81,7 @@ const EditorPanel = ({
             value={values.className || ""}
             onChange={(e) => handleChange("className", e.target.value)}
             className="w-full text-sm p-2 border border-gray-400 rounded-md 
-                    focus:ring-2 focus-ring-indigo-500 outline-none"
+                    focus:ring-2 focus:ring-indigo-500 outline-none"
           />
         </div>
         <div className="grid grid-cols-2 gap-3">
@@ -94,7 +94,7 @@ const EditorPanel = ({
               value={values.styles.padding}
               onChange={(e) => handleStyleChange("padding", e.target.value)}
               className="w-full text-sm p-2 border border-gray-400 rounded-md 
-                    focus:ring-2 focus-ring-indigo-500 outline-none"
+                    focus:ring-2 focus:ring-indigo-500 outline-none"
             />
           </div>
           <div>
@@ -106,7 +106,7 @@ const EditorPanel = ({
               value={values.styles.margin}
               onChange={(e) => handleStyleChange("margin", e.target.value)}
               className="w-full text-sm p-2 border border-gray-400 rounded-md 
-                    focus:ring-2 focus-ring-indigo-500 outline-none"
+                    focus:ring-2 focus:ring-indigo-500 outline-none"
             />
           </div>
         </div>
@@ -120,7 +120,7 @@ const EditorPanel = ({
               value={values.styles.fontSize}
               onChange={(e) => handleStyleChange("fontSize", e.target.value)}
               className="w-full text-sm p-2 border border-gray-400 rounded-md 
-                    focus:ring-2 focus-ring-indigo-500 outline-none"
+                    focus:ring-2 focus:ring-indigo-500 outline-none"
             />
           </div>
         </div>

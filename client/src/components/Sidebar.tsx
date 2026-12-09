@@ -30,13 +30,12 @@ const Sidebar = ({
   const handleRollback = async (versionId: string) => {};
 
   const handleRevisions = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setIsGenerating(true)
-    setTimeout(()=>{
-      setIsGenerating(false)
-    },3000)
-    
-  }
+    e.preventDefault();
+    setIsGenerating(true);
+    setTimeout(() => {
+      setIsGenerating(false);
+    }, 3000);
+  };
 
   useEffect(() => {
     if (messageRef.current) {
@@ -46,8 +45,9 @@ const Sidebar = ({
 
   return (
     <div
-      className={`h-full sm:max-w-sm rounded-xl bg-gray-900 border-gray-800
-    transition-all ${isMenuOpen ? "max-sm:w-0 overflow-hidden" : "w-full"} :  `}
+      className={`h-full min-h-0 shrink-0 sm:w-96 rounded-xl bg-gray-900
+  border border-gray-800 transition-all duration-300
+  ${isMenuOpen ? "max-sm:w-0 max-sm:overflow-hidden" : "w-full"}`}
     >
       <div className="flex flex-col h-full">
         {/* Message Container */}
@@ -182,16 +182,18 @@ const Sidebar = ({
             text-gray-100 placeholder-gray-400 transition-all"
               disabled={isGenerating}
             />
-            <button disabled={isGenerating || !input.trim()}
-            className="absolute bottom-2.5 right-2.5 rounded-full
+            <button
+              disabled={isGenerating || !input.trim()}
+              className="absolute bottom-2.5 right-2.5 rounded-full
             bg-linear-to-r from-indigo-500 to-indigo-600 hover:from-indigo-600
             hover:to-indigo-700 text-white transition-colors
-            disabled:opacity-60 ">
-              {isGenerating ? 
+            disabled:opacity-60 "
+            >
+              {isGenerating ? (
                 <Loader2Icon className="size-7 p-1.5 animate-spin text-white" />
-               : 
+              ) : (
                 <SendIcon className="size-7 p-1.5 text-white" />
-              }
+              )}
             </button>
           </div>
         </form>
