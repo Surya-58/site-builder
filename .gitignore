@@ -12,6 +12,9 @@ node_modules/
 dist/
 build/
 
+# Generated Prisma client
+generated/
+
 # Logs
 *.log
 
