@@ -209,9 +209,7 @@ export const getUserProject = async (req: Request, res: Response) => {
     const {projectId} = req.params;
 
     const project = await prisma.websiteProject.findUnique({
-      where: {
-        id: projectId,userId
-      },
+      where: {id: projectId,userId},
       include: {
         conversation: {
           orderBy: {timestamp: 'asc'}
@@ -221,6 +219,27 @@ export const getUserProject = async (req: Request, res: Response) => {
     })
 
     res.json({project})
+
+  } catch (error: any) {
+    console.log(error.code || error.message);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Controller Function to Get All Users Projects
+export const getUserProjects = async (req: Request, res: Response) => {
+  try {
+    const userId = req.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const projects = await prisma.websiteProject.findMany({
+      where: {userId},
+      orderBy: {updatedAt: 'desc'}
+    })
+
+    res.json({projects})
 
   } catch (error: any) {
     console.log(error.code || error.message);
