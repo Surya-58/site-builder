@@ -27,7 +27,7 @@ export const createUserProject = async (req: Request, res: Response) => {
   try {
     const { initial_prompt } = req.body;
     if (!userId) {
-      res.status(401).json({ message: "Unauthorized" });
+       return res.status(401).json({ message: "Unauthorized" });
     }
 
     const user = await prisma.user.findUnique({
@@ -44,7 +44,7 @@ export const createUserProject = async (req: Request, res: Response) => {
     const project = await prisma.websiteProject.create({
       data: {
         name:
-          initial_prompt > 50
+          initial_prompt.length > 50
             ? initial_prompt.substring(0, 47) + "..."
             : initial_prompt,
         initial_prompt,
@@ -74,7 +74,7 @@ export const createUserProject = async (req: Request, res: Response) => {
     res.json({ projectId: project.id });
 
     // Enhance user prompt
-    const promptEnhanceRespone = await openai.chat.completions.create({
+    const promptEnhanceResponse = await openai.chat.completions.create({
       model: "nvidia/nemotron-3-ultra-550b-a55b:free",
       messages: [
         {
@@ -99,7 +99,7 @@ export const createUserProject = async (req: Request, res: Response) => {
       ],
     });
 
-    const enhancedPrompt = promptEnhanceRespone.choices[0].message.content;
+    const enhancedPrompt = promptEnhanceResponse.choices[0].message.content;
 
     await prisma.conversation.create({
         data: {
@@ -193,6 +193,37 @@ export const createUserProject = async (req: Request, res: Response) => {
         data: {credits: {increment: 5}}
     })
     console.log(error.code);
+    res.status(500).json({ message: error.message });
+  }
+};
+
+
+// Controller Function to Get A Single User Project
+export const getUserProject = async (req: Request, res: Response) => {
+  try {
+    const userId = req.userId;
+    if (!userId) {
+      return res.status(401).json({ message: "Unauthorized" });
+    }
+
+    const {projectId} = req.params;
+
+    const project = await prisma.websiteProject.findUnique({
+      where: {
+        id: projectId,userId
+      },
+      include: {
+        conversation: {
+          orderBy: {timestamp: 'asc'}
+        },
+        versions: {orderBy: {timestamp: 'asc'}}
+      }
+    })
+
+    res.json({project})
+
+  } catch (error: any) {
+    console.log(error.code || error.message);
     res.status(500).json({ message: error.message });
   }
 };
