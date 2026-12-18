@@ -164,7 +164,7 @@ export const createUserProject = async (req: Request, res: Response) => {
             code: code.replace(/```[a-z]*\n?/gi, '')
             .replace(/```$/g, '')
             .trim(),
-            description: 'Initial prompt',
+            description: 'Initial version',
             projectId: project.id
         }
     })
