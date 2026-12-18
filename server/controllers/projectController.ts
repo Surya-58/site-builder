@@ -1,10 +1,10 @@
 import { Request, Response} from 'express'
 import prisma from "../lib/prisma.js";
 import openai from "../configs/openai.js";
-import OpenAI from 'openai';
+import { createAuthClient } from 'better-auth/solid';
 
 // Controller Function to Make Revision
-export const getUserCredits = async (req: Request, res: Response) => {
+export const makeRevision = async (req: Request, res: Response) => {
   const userId = req.userId;
 
   try {
@@ -17,7 +17,7 @@ export const getUserCredits = async (req: Request, res: Response) => {
     });
     
     if (!userId || !user) {
-      res.status(401).json({ message: "Unauthorized" });
+      return res.status(401).json({ message: "Unauthorized" });
     }
 
     if(user.credits < 5){
@@ -50,6 +50,7 @@ export const getUserCredits = async (req: Request, res: Response) => {
         data: {credits: {decrement: 5}}
     })
 
+    // Enhance user prompt
     const promptEnhanceResponse = await openai.chat.completions.create({
         model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
         messages: [
@@ -79,7 +80,15 @@ export const getUserCredits = async (req: Request, res: Response) => {
     await prisma.conversation.create({
         data: {
             role: 'assistant',
-            content: 'Now making changes to your website',
+            content: `I've enhanced your prompt to: "${enhancedPrompt}"`,
+            projectId
+        }
+    })
+
+    await prisma.conversation.create({
+        data: {
+            role: 'assistant',
+            content: 'Now making changes to your website...',
             projectId
         }
     })
@@ -153,3 +162,52 @@ export const getUserCredits = async (req: Request, res: Response) => {
     res.status(500).json({ message: error.message });
   }
 };
+
+// Controller Function to rollback to a specific version
+export const rollbackToVersion = async (req: Request, res: Response) => {
+    try {
+        const userId = req.userId;
+        if(!userId){
+            return res.status(401).json({ message: 'Unauthorized'})
+        }
+        const { projectId, versionId } = req.params;
+
+        const project = await prisma.websiteProject.findUnique({
+            where: {id: projectId, userId},
+            include: {versions: true}
+        })
+
+        if(!project){
+            return res.status(404).json({ message: 'Project not found'})
+        }
+
+        const version = project.versions.find((version) => version.id === versionId)
+
+        if(!version){
+            return res.status(404).json({ message: 'Version not found'})
+        }
+
+        await prisma.websiteProject.update({
+            where: {id: projectId,userId},
+            data:{
+                current_code: version.code,
+                current_version_index: version.id
+            }
+        })
+
+        await prisma.conversation.create({
+            data: {
+                role: 'assistant',
+                content: "I've rolled back your website to selected version. You can now preview it",
+                projectId
+            }
+        })
+
+        res.json({ messaage: 'Version rolled back'})
+        
+    } catch (error: any) {
+        console.log(error.code || error.message);
+        res.status(500).json({ message: error.message })
+        
+    }
+}
