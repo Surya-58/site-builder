@@ -7,6 +7,10 @@ import userRouter from "./routes/userRoutes.js";
 import projectRouter from "./routes/projectRoutes.js";
 
 const app = express();
+app.use((req, res, next) => {
+    console.log("INCOMING REQUEST:", req.method, req.url);
+    next();
+});
 
 const port = process.env.PORT || 3000;
 

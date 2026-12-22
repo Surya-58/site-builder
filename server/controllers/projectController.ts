@@ -51,7 +51,7 @@ export const makeRevision = async (req: Request, res: Response) => {
 
     // Enhance user prompt
     const promptEnhanceResponse = await openai.chat.completions.create({
-        model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+        model: 'nvidia/nemotron-3.5-lightning:free',
         messages: [
             {
                 role: 'system',
@@ -94,7 +94,7 @@ export const makeRevision = async (req: Request, res: Response) => {
 
     // Generate website code
     const codeGenerationResponse = await openai.chat.completions.create({
-        model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+        model: 'nvidia/nemotron-3.5-lightning:free',
         messages: [
             {
                 role: 'system',
@@ -121,6 +121,21 @@ export const makeRevision = async (req: Request, res: Response) => {
     })
 
     const code = codeGenerationResponse.choices[0].message.content || ''
+
+    if(!code){
+        await prisma.conversation.create({
+        data: {
+            role: 'assistant',
+            content: "I've made the changes to your website! You can now preview it",
+            projectId
+        }
+    })
+    await prisma.user.update({
+        where: {id: userId},
+        data: {credits: {increment: 5}}
+    })
+    return;
+    }
 
     const version = await prisma.version.create({
         data: {

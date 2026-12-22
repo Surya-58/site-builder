@@ -23,7 +23,9 @@ export const getUserCredits = async (req: Request, res: Response) => {
 
 // Controller Function to create New Project
 export const createUserProject = async (req: Request, res: Response) => {
+  console.log("CREATE PROJECT CONTROLLER CALLED");
   const userId = req.userId;
+  let projectId: string | undefined;
   try {
     const { initial_prompt } = req.body;
     if (!userId) {
@@ -70,12 +72,12 @@ export const createUserProject = async (req: Request, res: Response) => {
       where: { id: userId },
       data: { credits: { decrement: 5 } },
     });
-
-    res.json({ projectId: project.id });
-
+    projectId = project.id;
+    res.status(201).json({projectId})
+console.log("STEP 1: Starting prompt enhancement...");
     // Enhance user prompt
     const promptEnhanceResponse = await openai.chat.completions.create({
-      model: "nvidia/nemotron-3-ultra-550b-a55b:free",
+      model: 'nvidia/nemotron-3.5-lightning:free',
       messages: [
         {
           role: "system",
@@ -98,6 +100,7 @@ export const createUserProject = async (req: Request, res: Response) => {
         }
       ],
     });
+    console.log("STEP 2: Prompt enhancement completed!");
 
     const enhancedPrompt = promptEnhanceResponse.choices[0].message.content;
 
@@ -116,10 +119,10 @@ export const createUserProject = async (req: Request, res: Response) => {
             projectId: project.id
         }
     })
-
+/* console.log("STEP 3: Starting website code generation...");
     // Generate website code
     const codeGenerationResponse = await openai.chat.completions.create({
-        model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+        model: 'nvidia/nemotron-3.5-super-vl:free',
         messages: [
             {
                 role: 'system',
@@ -155,9 +158,100 @@ export const createUserProject = async (req: Request, res: Response) => {
             }
         ]
     })
+    console.log("STEP 4: Website code generation completed!");
 
     const code = codeGenerationResponse.choices[0].message.content || ''
 
+    if(!code){
+        await prisma.conversation.create({
+        data: {
+            role: 'assistant',
+            content: "I've made the changes to your website! You can now preview it",
+            projectId: project.id
+        }
+    })
+    await prisma.user.update({
+        where: {id: userId},
+        data: {credits: {increment: 5}}
+    })
+    return res.status(502).json({
+    message: "AI did not generate website code. Please try again."
+});
+    }
+*/
+
+console.log("STEP 3: Starting website code generation...");
+
+let code = '';
+
+try {
+    const codeGenerationResponse = await openai.chat.completions.create({
+        model: 'nvidia/nemotron-3.5-lightning:free',
+        // Disable reasoning so tokens can be used for HTML generation
+        reasoning: {
+          enabled: false
+        },
+        max_tokens: 8000,
+        messages: [
+            {
+                role: 'system',
+                content: `
+                You are an expert web developer. Create a complete,
+                production-ready, single-page website based on this request:
+                "${enhancedPrompt}"
+
+                CRITICAL REQUIREMENTS:
+                - Output valid HTML ONLY.
+                - Use Tailwind CSS for all styling.
+                - Include this script in the head:
+                  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+                - Make it functional and interactive.
+                - Make it responsive.
+                - Do not include markdown or code fences.
+                `
+            },
+            {
+                role: 'user',
+                content: enhancedPrompt || ''
+            }
+        ]
+    } as any ,{
+      timeout: 600000,
+      maxRetries: 0
+    });
+
+   console.log("STEP 4: Website code generation completed!");
+
+console.log("AI Finish Reason:",
+    codeGenerationResponse.choices[0].finish_reason
+);
+
+console.log("AI Response Content:",
+    codeGenerationResponse.choices[0].message.content
+);
+
+console.log("AI Usage:",
+    codeGenerationResponse.usage
+);
+
+code = codeGenerationResponse.choices[0].message.content || '';
+
+console.log("Generated code length:", code.length);
+
+} catch (aiError: any) {
+    console.error("WEBSITE GENERATION ERROR:", aiError);
+
+    return res.status(500).json({
+        message: aiError.message || "Website generation failed"
+    });
+}
+
+if (!code) {
+  
+    throw new Error("AI did not generate website code");
+    
+}
+/* ------------------------------------------------------------------------- */
     // Create Version for the project
     const version = await prisma.version.create({
         data: {
@@ -187,13 +281,27 @@ export const createUserProject = async (req: Request, res: Response) => {
         }
     })
 
-  } catch (error: any) {
-    await prisma.user.update({
-        where: {id: userId},
-        data: {credits: {increment: 5}}
-    })
-    console.log(error.code);
-    res.status(500).json({ message: error.message });
+    } catch (error: any) {
+    console.error("Create project error:", error);
+
+    if (!res.headersSent) {
+      return res.status(500).json({ message: error.message });
+    }
+
+    // page already opened: refund and tell the user in the chat
+    if (projectId) {
+      await prisma.user.update({
+        where: { id: userId },
+        data: { credits: { increment: 5 } },
+      });
+      await prisma.conversation.create({
+        data: {
+          role: "assistant",
+          content: "Website generation failed. Your credits were refunded.",
+          projectId,
+        },
+      });
+    }
   }
 };
 
@@ -208,7 +316,7 @@ export const getUserProject = async (req: Request, res: Response) => {
 
     const {projectId} = req.params;
 
-    const project = await prisma.websiteProject.findUnique({
+    const project = await prisma.websiteProject.findFirst({
       where: {id: projectId,userId},
       include: {
         conversation: {
@@ -257,7 +365,7 @@ export const togglePublish = async (req: Request, res: Response) => {
 
     const {projectId} = req.params;
 
-    const project = await prisma.websiteProject.findUnique({
+    const project = await prisma.websiteProject.findFirst({
       where: {id: projectId, userId}
     })
 

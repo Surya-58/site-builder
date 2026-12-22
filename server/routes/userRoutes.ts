@@ -5,8 +5,13 @@ import { createUserProject, getUserCredits, getUserProject, getUserProjects, pur
 
 const userRouter = express.Router();
 
+userRouter.use((req, res, next) => {
+    console.log("USER ROUTER REACHED:", req.method, req.url);
+    next();
+});
+
 userRouter.get('/credits',protect,getUserCredits)
-userRouter.get('/project',protect,createUserProject)
+userRouter.post('/project',protect,createUserProject)
 userRouter.get('/project/:projectId',protect,getUserProject)
 userRouter.get('/projects',protect,getUserProjects)
 userRouter.get('/publish-toggle/:projectId',protect,togglePublish)
