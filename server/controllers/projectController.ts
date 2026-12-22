@@ -217,7 +217,7 @@ export const rollbackToVersion = async (req: Request, res: Response) => {
             }
         })
 
-        res.json({ messaage: 'Version rolled back'})
+        res.json({ message: 'Version rolled back'})
         
     } catch (error: any) {
         console.log(error.code || error.message);
