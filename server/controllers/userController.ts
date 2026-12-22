@@ -326,6 +326,10 @@ export const getUserProject = async (req: Request, res: Response) => {
       }
     })
 
+    if(!project){
+      return res.status(404).json({message: "Project not found"})
+    }
+
     res.json({project})
 
   } catch (error: any) {

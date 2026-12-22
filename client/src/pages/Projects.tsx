@@ -45,6 +45,7 @@ const Projects = () => {
       setIsGenerating(data.project.current_code ? false : true)
       setLoading(false)
     } catch (error: any) {
+      setLoading(false)
       toast.error(error?.response?.data?.message || error.message);
       console.log(error);
     }
